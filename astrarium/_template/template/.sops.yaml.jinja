@@ -1,0 +1,4 @@
+{%- set recipients = age_recipients.splitlines() | map('trim') | reject('equalto', '') | list -%}
+creation_rules:
+  - path_regex: (^|/)secrets/.*\.ya?ml$
+    age: '{{ recipients | join(',') | replace("'", "''") }}'

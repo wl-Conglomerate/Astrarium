@@ -1,0 +1,58 @@
+# {{ deployment_name }}
+
+Astrarium deployment repository for `{{ domain }}`.
+
+Install the pinned tool stack with `uv sync --frozen` (credentials come from `UV_INDEX_PHOTON_USERNAME=__token__` and `UV_INDEX_PHOTON_PASSWORD`). Run `arium config schema` for the full manifest schema.
+
+## Layout
+
+- `astrarium.yaml`: deployment manifest (domains, control access, roles, version pins, and nodes).
+- `topology.yaml`: HexRift topology; `global.namespace` stays a placeholder while the real value lives in `secrets/astrarium.sops.yaml` under `topology.namespace`.
+- `secrets/`: SOPS-encrypted files, including `secrets/astrarium.sops.yaml` and per-node keys under `secrets/keys/`.
+- `runes/`: custom NullForge runes for this deployment.
+{%- if has_dns %}
+- `dns/`: Manticora configuration (`config.yaml`) and zone files under `dns/zones/`.
+{%- endif %}
+
+## Secrets and keys
+
+Set `SOPS_AGE_KEY_FILE` (or `SOPS_AGE_KEY`) before running commands that decrypt files under `secrets/`.
+
+- Edit the encrypted overlay: `sops secrets/astrarium.sops.yaml`
+- Add or remove recipients in `.sops.yaml` and re-encrypt all secret files: `arium secrets recipients add <recipient>` / `arium secrets recipients remove <recipient>`
+- Generate node keys: `arium keys gen`
+
+## Routine commands
+
+```sh
+arium repo doctor
+arium repo check
+arium config show
+arium fleet status
+arium fleet deploy
+arium fleet provision
+arium fleet build --out /tmp/fleet-out
+arium fleet ssh <node>
+arium fleet pdsh <command>
+```
+
+Generate portal configs outside the repo with `arium fleet build --portal <id> --out /tmp/portal-out` (or `--portals` for all portals) or `arium hexrift gen-portal --out-dir /tmp/portals`. Rendered configs contain private keys; delete them when done.
+
+Manage pinned versions with:
+
+```sh
+arium versions bump <component> <version>
+arium versions apply --changed-since <ref>
+```
+{%- if has_dns %}
+
+## DNS
+
+Run Manticora from `dns/` with `CLOUDFLARE_API_TOKEN` set:
+
+```sh
+manticora validate
+manticora plan
+manticora deploy
+```
+{%- endif %}
