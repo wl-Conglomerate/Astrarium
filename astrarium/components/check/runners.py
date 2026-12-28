@@ -81,11 +81,11 @@ def run_xray_test(binary: Path, config: Path, asset_dir: Path) -> tuple[bool, st
 
 
 def haproxy_step(installed: bool, wanted: bool) -> HaproxyStep:
-    """HAProxy gate for tests: nothing to test without install, failure when config needs missing HAProxy."""
+    """HAProxy gate for tests: skip without listeners, fail when config needs missing HAProxy."""
 
-    if installed:
-        return "run"
-    return "fail" if wanted else "skip"
+    if not wanted:
+        return "skip"
+    return "run" if installed else "fail"
 
 
 @dataclass(frozen=True)

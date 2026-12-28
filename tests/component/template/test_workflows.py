@@ -76,7 +76,13 @@ def _command(words: list[str]) -> click.Command:
 def test_dns_workflows_only_with_dns(tmp_path: Path) -> None:
     names = {path.name for path in (render(tmp_path) / ".github" / "workflows").glob("*.yaml")}
 
-    assert names == {"check.yaml", "check-commit-message-pr.yaml", "deploy.yaml"}
+    assert names == {
+        "check.yaml",
+        "check-commit-message-pr.yaml",
+        "deploy.yaml",
+        "label-prs.yaml",
+        "labels.yaml",
+    }
 
 
 def test_actions_pinned_by_sha_and_checkouts_drop_credentials(workflows: dict[str, dict[str, Any]]) -> None:

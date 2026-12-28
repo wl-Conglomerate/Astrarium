@@ -302,11 +302,12 @@ def _haproxy_test(
     haproxy = node.features["haproxy"]
     step = haproxy_step(bool(haproxy["install"]), built.haproxy_wanted)
     if step == "skip":
+        detail = "no-op haproxy config (no listeners)" if haproxy["install"] else "haproxy not installed on node"
         return CheckResult(
             node_id,
             "haproxy",
             "skipped",
-            "haproxy not installed on node",
+            detail,
         )
     if step == "fail":
         detail = "topology renders HAProxy but features.haproxy.install is false"
