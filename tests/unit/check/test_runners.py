@@ -112,4 +112,5 @@ def test_container_check_mounts_workdir_as_root_with_node_version() -> None:
 def test_haproxy_step_follows_install_and_wanted() -> None:
     assert haproxy_step(installed=False, wanted=False) == "skip"
     assert haproxy_step(installed=False, wanted=True) == "fail"
-    assert haproxy_step(installed=True, wanted=False) == "run"
+    assert haproxy_step(installed=True, wanted=False) == "skip"
+    assert haproxy_step(installed=True, wanted=True) == "run"
