@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/wl-Conglomerate/Astrarium/compare/v1.0.0...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* **template:** add labels and PR labeler workflows ([fab1caa](https://github.com/wl-Conglomerate/Astrarium/commit/fab1caae5ab6e11fa079eb14cfa96b791c1834314dc2923f9c38244e52744247))
+
+
+### Bug Fixes
+
+* **check:** skip haproxy check on no-op configs ([a53e923](https://github.com/wl-Conglomerate/Astrarium/commit/a53e923290ffc36632dbbcd543118b99029b376d2f0e8203fd4c36292bdb2586))
+* **template:** support optional auth for python packages ([5960005](https://github.com/wl-Conglomerate/Astrarium/commit/596000539699d71eae2f09d761d9fe91a4ff2178006a704b3f1031bd1e6ae313))
+
 ## 1.0.0 (2026-12-28)
 
 
