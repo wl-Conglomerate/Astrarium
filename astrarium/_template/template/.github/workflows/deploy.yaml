@@ -56,7 +56,6 @@ concurrency:
 
 env:
   UV_FROZEN: "1"
-  UV_INDEX_PHOTON_USERNAME: __token__
   SOPS_VERSION: v3.13.3
   SOPS_SHA256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
 
@@ -79,8 +78,13 @@ jobs:
           python-version: "3.13"
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: List xray builds
         id: builds
         env:
@@ -164,8 +168,13 @@ jobs:
           enable-cache: false
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: Install sops
         run: |
           set -euo pipefail
@@ -250,8 +259,13 @@ jobs:
           enable-cache: false
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: Determine changed-since base
         id: base
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -383,8 +397,13 @@ jobs:
           enable-cache: false
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: Install sops
         run: |
           set -euo pipefail

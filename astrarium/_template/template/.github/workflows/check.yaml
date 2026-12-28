@@ -21,7 +21,6 @@ concurrency:
 
 env:
   UV_FROZEN: "1"
-  UV_INDEX_PHOTON_USERNAME: __token__
 
 jobs:
   plan:
@@ -41,8 +40,13 @@ jobs:
           python-version: "3.13"
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: List xray builds
         id: builds
         env:
@@ -120,8 +124,13 @@ jobs:
           python-version: "3.13"
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: Pick geo data cache key
         id: today
         run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"

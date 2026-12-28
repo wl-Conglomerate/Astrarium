@@ -22,7 +22,6 @@ concurrency:
 
 env:
   UV_FROZEN: "1"
-  UV_INDEX_PHOTON_USERNAME: __token__
 
 jobs:
   deploy:
@@ -44,8 +43,13 @@ jobs:
           enable-cache: false
       - name: Install tool stack
         env:
-          UV_INDEX_PHOTON_PASSWORD: ${{ secrets.PHOTON_READ_TOKEN }}
-        run: uv sync --frozen
+          PHOTON_READ_TOKEN: ${{ secrets.PHOTON_READ_TOKEN }}
+        run: |
+          if [ -n "$PHOTON_READ_TOKEN" ]; then
+            UV_INDEX_PHOTON_USERNAME=__token__ UV_INDEX_PHOTON_PASSWORD="$PHOTON_READ_TOKEN" uv sync --frozen
+          else
+            uv sync --frozen
+          fi
       - name: Deploy DNS changes
         working-directory: dns
         env:
@@ -65,7 +69,7 @@ jobs:
               exit 1
             fi
           else
-            git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null || BASE_REF=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+            git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null || BASE_REF="$(git hash-object -t tree /dev/null)"
           fi
           uv run manticora -q deploy --force --format discord --base-ref "$BASE_REF" 2>&1 | tee "$RUNNER_TEMP/dns-deploy.txt"
       - name: Notify Discord
