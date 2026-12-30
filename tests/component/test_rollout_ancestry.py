@@ -11,13 +11,21 @@ from tests.support.deployment import git
 pytestmark = pytest.mark.component
 
 
-def test_ancestry_of_recorded_commits(tmp_path) -> None:
+@pytest.mark.parametrize(
+    ("object_format", "sha_len"),
+    [
+        ("sha1", 40),
+        ("sha256", 64),
+    ],
+)
+def test_ancestry_of_recorded_commits(tmp_path, object_format: str, sha_len: int) -> None:
     git(
         tmp_path,
         "init",
         "-q",
         "-b",
         "main",
+        f"--object-format={object_format}",
     )
     with pytest.raises(UsageProblem):
         head_commit_of(tmp_path)
@@ -61,6 +69,7 @@ def test_ancestry_of_recorded_commits(tmp_path) -> None:
         "next",
     )
     head = head_commit_of(tmp_path)
+    assert len(head) == sha_len
 
     assert (
         descends_from(
@@ -89,7 +98,7 @@ def test_ancestry_of_recorded_commits(tmp_path) -> None:
     assert (
         descends_from(
             tmp_path,
-            "f" * 40,
+            "f" * sha_len,
             head,
         )
         is None
