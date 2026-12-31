@@ -10,7 +10,7 @@ from astrarium.errors import UsageProblem
 from astrarium.repo import Repo, git_run
 
 
-_SHA = re.compile(r"[0-9a-f]{40}")
+_SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 def descends_from(root: Path, recorded: str, commit: str) -> bool | None:
