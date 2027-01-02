@@ -72,9 +72,9 @@ tests = [
 requires-dist = [
     { name = "copier", specifier = ">=9.4,<10" },
     { name = "cryptography", specifier = ">=44" },
-    { name = "hexrift", specifier = ">=0.13,<0.14" },
+    { name = "hexrift", specifier = ">=0.13.7,<0.14" },
     { name = "httpx", specifier = ">=0.28,<1" },
-    { name = "nullforge", specifier = ">=0.4.3,<0.5" },
+    { name = "nullforge", specifier = ">=0.5.1,<0.6" },
     { name = "packaging", specifier = ">=24" },
     { name = "paramiko", specifier = ">=3.4,<6" },
     { name = "pydantic", specifier = ">=2.11" },
@@ -702,7 +702,7 @@ wheels = [
 
 [[package]]
 name = "hexrift"
-version = "0.13.6"
+version = "0.13.7"
 source = { registry = "https://py.wlix13.dev/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -713,9 +713,9 @@ dependencies = [
     { name = "rich" },
     { name = "rich-click" },
 ]
-sdist = { url = "https://py.wlix13.dev/files/hexrift/hexrift-0.13.6.tar.gz", hash = "sha256:840bdc3e2c93c44b87b4744a04b4b29d3092429b4f23bf6f6f1c5a5e64194b23", size = 274024, upload-time = "2026-12-23T12:08:19Z" }
+sdist = { url = "https://py.wlix13.dev/files/hexrift/hexrift-0.13.7.tar.gz", hash = "sha256:bb7a1b7bc4401960883cafc99027fd353ee643a732d1ca322892b110447abf94", size = 279807, upload-time = "2027-01-01T20:56:03Z" }
 wheels = [
-    { url = "https://py.wlix13.dev/files/hexrift/hexrift-0.13.6-py3-none-any.whl", hash = "sha256:77b06bc9eb41798ee45d185aec4ec77e0845a28b82816b7fb139b0b1cefb607f", size = 110883, upload-time = "2026-12-23T12:08:16Z" },
+    { url = "https://py.wlix13.dev/files/hexrift/hexrift-0.13.7-py3-none-any.whl", hash = "sha256:abfc01524bc266485310a5858a4a20d165cbb719f57943c1ddadadcd583e2926", size = 110862, upload-time = "2027-01-01T20:56:01Z" },
 ]
 
 [[package]]
@@ -942,18 +942,19 @@ wheels = [
 
 [[package]]
 name = "nullforge"
-version = "0.4.3"
+version = "0.5.1"
 source = { registry = "https://py.wlix13.dev/simple" }
 dependencies = [
     { name = "click" },
+    { name = "jinja2" },
     { name = "pydantic" },
     { name = "pyinfra" },
     { name = "rich" },
     { name = "rich-click" },
 ]
-sdist = { url = "https://py.wlix13.dev/files/nullforge/nullforge-0.4.3.tar.gz", hash = "sha256:437fdfb4534a87c29eb31e6f13bd53041d714066cbfec9d17b10fa139e56e698", size = 250576, upload-time = "2026-12-18T21:45:48Z" }
+sdist = { url = "https://py.wlix13.dev/files/nullforge/nullforge-0.5.1.tar.gz", hash = "sha256:d9362249cd7d5264f13f277a52dab703fa7588b1bb1175424bcaf4c8b25607d7", size = 263592, upload-time = "2027-01-02T09:19:53Z" }
 wheels = [
-    { url = "https://py.wlix13.dev/files/nullforge/nullforge-0.4.3-py3-none-any.whl", hash = "sha256:7f3a649eb7380140a5ec1ffc3f8dacfa31d451bd1e7abc90b8df61e9f696de21", size = 132248, upload-time = "2026-12-18T21:45:47Z" },
+    { url = "https://py.wlix13.dev/files/nullforge/nullforge-0.5.1-py3-none-any.whl", hash = "sha256:1ec5fc932614270965bcefc6f8315eb99e7be2bab79a14632eb1acc7015a60cf", size = 140141, upload-time = "2027-01-02T09:19:51Z" },
 ]
 
 [[package]]
