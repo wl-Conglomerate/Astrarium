@@ -1,7 +1,7 @@
 """Deploy user from host data: jump-only hop account on bastions.
 
 Fleet nodes: deploy user injected as role=deploy features.users entry at inventory render,
-NullForge users rune owns account, keys, sudoers and feature-dir ACLs there.
+NullForge users, xray, and haproxy runes own account, keys, hardened sudoers, and feature-dir ACLs there.
 """
 
 import io
