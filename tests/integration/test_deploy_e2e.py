@@ -243,6 +243,8 @@ def e2e(it_target: ItTarget, it_agent: Mapping[str, str], tmp_path_factory: pyte
             "--limit",
             NODE,
             "--rune",
+            "users",
+            "--rune",
             "deploy_access",
             "--rune",
             "xray",

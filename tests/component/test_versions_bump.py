@@ -9,6 +9,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from hexrift.constants import XRAY_TESTED_VERSION
 
 from astrarium.components.manifest.loader import load_manifest
 from astrarium.components.manifest.models import XrayRelease
@@ -148,20 +149,25 @@ def _repo(tmp_path):
     return Repo(root=tmp_path)
 
 
-def _xray_upstream():
+TESTED_XRAY_TAG = f"v{XRAY_TESTED_VERSION}"
+
+OLD_XRAY_TAG = "v26.9.9"
+
+
+def _xray_upstream(tag: str = TESTED_XRAY_TAG):
     assets = {"Xray-linux-64.zip": f"sha256:{X64_DIGEST}", "Xray-linux-arm64-v8a.zip": None}
     source = ReleaseSource(
         releases={
             XRAY_REPO: [
                 make_release(
-                    "v26.9.9",
+                    tag,
                     pre=True,
                     assets=assets,
                 )
             ]
         }
     )
-    source.files["https://example.invalid/v26.9.9/Xray-linux-arm64-v8a.zip"] = ARM_ZIP
+    source.files[f"https://example.invalid/{tag}/Xray-linux-arm64-v8a.zip"] = ARM_ZIP
     return source
 
 
@@ -170,11 +176,14 @@ def test_xray_release_bump_records_sha256_for_every_fleet_architecture(tmp_path)
     versions_controller(repo, upstream=_xray_upstream()).bump(
         BumpOptions(
             "xray",
-            "v26.9.9",
+            TESTED_XRAY_TAG,
             None,
         )
     )
-    expected = {"version": "v26.9.9", "sha256": {"x86_64": X64_DIGEST, "aarch64": hashlib.sha256(ARM_ZIP).hexdigest()}}
+    expected = {
+        "version": TESTED_XRAY_TAG,
+        "sha256": {"x86_64": X64_DIGEST, "aarch64": hashlib.sha256(ARM_ZIP).hexdigest()},
+    }
     assert load_manifest(repo, None).versions["xray"] == XrayRelease.model_validate(expected)
     assert "# pins are reviewed in pull requests" in repo.manifest.read_text(encoding="utf-8")
 
@@ -185,7 +194,7 @@ def test_xray_release_bump_always_records_x86_64_for_an_aarch64_only_fleet(tmp_p
     versions_controller(repo, upstream=_xray_upstream()).bump(
         BumpOptions(
             "xray",
-            "v26.9.9",
+            TESTED_XRAY_TAG,
             None,
         )
     )
@@ -194,14 +203,29 @@ def test_xray_release_bump_always_records_x86_64_for_an_aarch64_only_fleet(tmp_p
     assert set(pin.sha256) == {"x86_64", "aarch64"}
 
 
+def test_xray_release_below_hexrift_minimum_is_refused(tmp_path):
+    repo = _repo(tmp_path)
+    with pytest.raises(Refused):
+        versions_controller(repo, upstream=_xray_upstream(OLD_XRAY_TAG)).bump(
+            BumpOptions(
+                "xray",
+                OLD_XRAY_TAG,
+                None,
+            )
+        )
+    assert repo.manifest.read_text(encoding="utf-8") == MANIFEST
+
+
 def test_release_without_an_asset_for_a_fleet_architecture_is_refused(tmp_path):
     repo = _repo(tmp_path)
-    source = ReleaseSource(releases={XRAY_REPO: [make_release("v26.9.9", assets={"Xray-linux-64.zip": X64_DIGEST})]})
+    source = ReleaseSource(
+        releases={XRAY_REPO: [make_release(TESTED_XRAY_TAG, assets={"Xray-linux-64.zip": X64_DIGEST})]}
+    )
     with pytest.raises(Refused):
         versions_controller(repo, upstream=source).bump(
             BumpOptions(
                 "xray",
-                "v26.9.9",
+                TESTED_XRAY_TAG,
                 None,
             )
         )

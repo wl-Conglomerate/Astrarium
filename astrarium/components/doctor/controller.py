@@ -122,6 +122,7 @@ class DoctorController(BaseController["AstrariumApp"]):
             ),
             rules.check_jump(manifest, nodes),
             rules.check_ssh_sources(nodes),
+            rules.check_xray_version(nodes),
             self._haproxy(
                 repo,
                 app,

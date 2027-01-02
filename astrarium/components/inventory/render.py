@@ -7,6 +7,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from nullforge.models.users import Shell, UserRole
+from nullforge.molds import FeaturesMold, UserMold
+
 from astrarium.components.inventory.access import access_data
 from astrarium.components.manifest.derive import EffectiveNode
 from astrarium.components.manifest.models import ControlSection, VersionPin
@@ -36,22 +39,25 @@ def _without_root_key_copy(features: dict[str, Any]) -> dict[str, Any]:
 
 
 def _with_deploy_user(features: dict[str, Any], control: ControlSection) -> dict[str, Any]:
-    """Fleet nodes: inject deploy user as role=deploy features.users entry, NullForge users rune owns it."""
+    """Fleet nodes: inject deploy user as role=deploy entry and grant ACLs on installed xray/haproxy."""
 
     installed = {attr: bool(features.get(attr, {}).get("install", False)) for attr in FEATURE_PRIVILEGES}
+    deploy = UserMold(
+        name=control.deploy_user,
+        role=UserRole.DEPLOY,
+        sudo_commands=sudo_commands(installed),
+        ssh_keys=list(control.deploy_keys),
+        shell=Shell.BASH,
+        copy_root_keys=False,
+    )
     users = features.get("users", {})
-    entries = [
-        *users.get("users", []),
-        {
-            "name": control.deploy_user,
-            "role": "deploy",
-            "sudo_commands": sudo_commands(installed),
-            "ssh_keys": list(control.deploy_keys),
-            "shell": "/bin/bash",
-            "copy_root_keys": False,
-        },
-    ]
-    return {**features, "users": {**users, "users": entries}}
+    entries = [*users.get("users", []), deploy.model_dump(mode="json")]
+    updated: dict[str, Any] = {**features, "users": {**users, "users": entries}}
+    for feature in ("xray", "haproxy"):
+        if installed.get(feature, False):
+            section = features.get(feature, {})
+            updated[feature] = {**section, "acl_users": [*section.get("acl_users", []), control.deploy_user]}
+    return FeaturesMold.model_validate(updated).model_dump(mode="json")
 
 
 def _with_user_profiles(features: dict[str, Any]) -> dict[str, Any]:

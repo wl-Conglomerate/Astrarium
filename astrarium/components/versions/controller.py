@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from hexrift.constants import XRAY_MIN_VERSION, XRAY_TESTED_VERSION
 from packaging.version import InvalidVersion, Version
 from pydantic import ValidationError
 
@@ -478,6 +479,11 @@ def xray_pin(version: str, archs: Sequence[Arch], upstream: Upstream, work: Path
         if not PIN_TEXT.fullmatch(version):
             raise UsageProblem(f"invalid xray version {version!r}")
         release = upstream.release(XRAY_REPO, version if version.startswith("v") else f"v{version}")
+    if version_key(release.tag) < version_key(XRAY_MIN_VERSION):
+        raise Refused(
+            f"xray {release.tag} is older than HexRift minimum {XRAY_MIN_VERSION}",
+            hint=f"pin v{XRAY_MIN_VERSION} or newer (HexRift tested with {XRAY_TESTED_VERSION})",
+        )
     digests: dict[Arch, str] = {}
     for arch in archs:
         asset = release.assets.get(XRAY_ASSETS[arch])

@@ -12,12 +12,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+from hexrift.constants import XRAY_MIN_VERSION, XRAY_TESTED_VERSION
+
 from astrarium.components.manifest.derive import EffectiveNode
 from astrarium.components.manifest.layering import get_path
-from astrarium.components.manifest.models import HEXRIFT_ROLES, Manifest
+from astrarium.components.manifest.models import HEXRIFT_ROLES, Manifest, XrayRelease
 from astrarium.components.manifest.overlay import OTHER_SECRET_PATHS, sensitive_feature_paths
 from astrarium.components.topology.bridge import NAMESPACE_PLACEHOLDER, BuiltNode, HexRiftNode
 from astrarium.components.topology.controller import consistency_problems
+from astrarium.components.versions.registry import version_key
 
 
 Status = Literal["pass", "warn", "fail"]
@@ -599,6 +602,34 @@ def check_reality_dest(committed: Mapping[str, Any] | None, working: Mapping[str
         "unchanged",
         "clients of these hub regions need new configs; plan a hub key rotation",
         "warn",
+    )
+
+
+def check_xray_version(nodes: Mapping[str, EffectiveNode]) -> Check:
+    """Release xray pins on HexRift nodes meet HexRift XRAY_MIN_VERSION."""
+
+    min_key = version_key(XRAY_MIN_VERSION)
+    problems: list[str] = []
+    has_release_pin = False
+    for node_id, node in sorted(nodes.items()):
+        if not node.is_hexrift:
+            continue
+        pin = node.versions.get("xray")
+        if not isinstance(pin, XrayRelease):
+            continue
+        has_release_pin = True
+        if version_key(pin.version) < min_key:
+            problems.append(f"{node_id}: xray {pin.version} < HexRift minimum {XRAY_MIN_VERSION}")
+    ok = (
+        f"pins >= {XRAY_MIN_VERSION} (HexRift tested {XRAY_TESTED_VERSION})"
+        if has_release_pin
+        else f"no release pin below {XRAY_MIN_VERSION}"
+    )
+    return _verdict(
+        "xray compatibility",
+        problems,
+        ok,
+        f"bump xray to at least v{XRAY_MIN_VERSION} (HexRift tested with {XRAY_TESTED_VERSION})",
     )
 
 
