@@ -1,6 +1,7 @@
 """pyinfra host data per node."""
 
 import copy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -40,7 +41,13 @@ def test_ci_casts_never_copy_login_keys_into_managed_admin():
 
 def test_fleet_nodes_get_deploy_user_as_deploy_role_entry():
     nodes = fleet()
-    node = nodes["nlA00"]
+    node = replace(
+        nodes["nlA00"],
+        features={
+            **nodes["nlA00"].features,
+            "xray": {**nodes["nlA00"].features["xray"], "acl_users": ["core"]},
+        },
+    )
     control = make_control()
     data = host_data(
         node,
@@ -53,6 +60,21 @@ def test_fleet_nodes_get_deploy_user_as_deploy_role_entry():
     assert deploy["role"] == "deploy"
     assert deploy["sudo_commands"]
     assert deploy["ssh_keys"] == list(control.deploy_keys)
+    assert data["features"]["xray"]["acl_users"] == ["core", control.deploy_user]
+    assert data["features"]["haproxy"]["acl_users"] == [control.deploy_user]
+
+
+def test_inactive_features_omit_deploy_user_from_acl_users():
+    nodes = fleet()
+    control = make_control()
+    pulsar = host_data(
+        nodes["plsA00"],
+        nodes,
+        _ssh("admin", nodes),
+        control,
+    )
+    assert control.deploy_user not in pulsar["features"]["xray"]["acl_users"]
+    assert control.deploy_user not in pulsar["features"]["haproxy"]["acl_users"]
 
 
 def test_bastion_gets_no_deploy_user_entry():

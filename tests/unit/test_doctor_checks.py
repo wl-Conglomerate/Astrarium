@@ -6,6 +6,7 @@ import hashlib
 from typing import Any
 
 import pytest
+from hexrift.constants import XRAY_MIN_VERSION
 
 from astrarium.components.doctor import checks
 from astrarium.components.manifest.derive import effective_nodes
@@ -389,3 +390,18 @@ def test_deploy_workflow_without_jump_warns():
     manifest, _ = build(data)
     assert checks.check_deploy_workflow(True, manifest).status == "warn"
     assert checks.check_deploy_workflow(False, manifest).status == "pass"
+
+
+@pytest.mark.parametrize(
+    ("pin", "expected"),
+    [
+        ({"version": "v26.9.9", "sha256": {"x86_64": "0" * 64}}, "fail"),
+        ({"version": f"v{XRAY_MIN_VERSION}", "sha256": {"x86_64": "0" * 64}}, "pass"),
+        ("main@" + "a" * 40, "pass"),
+    ],
+)
+def test_xray_version_compatibility(pin, expected):
+    data = copy.deepcopy(BASE)
+    data["versions"] = {"xray": pin}
+    _, nodes = build(data)
+    assert checks.check_xray_version(nodes).status == expected
