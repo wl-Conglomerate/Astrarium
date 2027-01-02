@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/wl-Conglomerate/Astrarium/compare/v1.1.0...v1.1.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **inventory:** use latest NullForge features for ACLs and validation ([18388fa](https://github.com/wl-Conglomerate/Astrarium/commit/18388fa36230a36e27cd88f48c8ee22d335148e0730c3b75f7cf4f4e31c2c1b1))
+* **rollout:** accept sha256 commit hashes in ancestry check ([f3eabfe](https://github.com/wl-Conglomerate/Astrarium/commit/f3eabfe83d2a70913bf703583ed7ab7107d912eac80d1f23cfa36016e24074f8))
+
 ## [1.1.0](https://github.com/wl-Conglomerate/Astrarium/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
