@@ -27,12 +27,13 @@ NEXT_STEPS = """
   arium keys gen, arium versions bump xray <tag>, arium repo doctor
   bootstrap and deploy: arium fleet provision --as root --limit <node>, then arium fleet deploy
   GitHub: repository secret PHOTON_READ_TOKEN; environment "production" (deployment branch policy: main)
-  with SOPS_AGE_KEY and ASTRARIUM_DEPLOY_SSH_KEY. Deploys stay off until variable ASTRARIUM_DEPLOY=enabled;
-  CI casts need ASTRARIUM_CAST_SSH_KEY and ASTRARIUM_CI_CAST=enabled."""
+  with SOPS_AGE_KEY and ASTRARIUM_DEPLOY_SSH_KEY. Deploys stay off until repository variable
+  ASTRARIUM_DEPLOY=enabled; CI casts need environment secret ASTRARIUM_CAST_SSH_KEY and repository
+  variable ASTRARIUM_CI_CAST=enabled."""
 
 DNS_STEP = """
   DNS: repository secret CLOUDFLARE_DNS_READ_TOKEN (PR plan), environment "production" secret CLOUDFLARE_API_TOKEN;
-  DNS deploys stay off until variable ASTRARIUM_DNS_DEPLOY=enabled."""
+  DNS deploys stay off until repository variable ASTRARIUM_DNS_DEPLOY=enabled."""
 
 
 def next_steps(result: InitResult) -> str:
