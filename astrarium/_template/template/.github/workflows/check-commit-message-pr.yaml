@@ -1,4 +1,4 @@
-name: Check commit message in PR
+name: 🔍 Check commit message in PR
 
 on:
   pull_request:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check-commit-message:
-    name: Check commit message in PR
+    name: 🔍 Check commit message in PR
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

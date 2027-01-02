@@ -1,4 +1,4 @@
-name: Sync labels
+name: 🏷️ Sync labels
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   labels:
-    name: Sync labels
+    name: 🏷️ Sync labels
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

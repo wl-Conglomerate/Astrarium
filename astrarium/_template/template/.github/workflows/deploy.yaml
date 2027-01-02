@@ -1,4 +1,4 @@
-name: Astrarium deploy
+name: 🚀 Astrarium deploy
 
 on:
   push:
@@ -61,7 +61,7 @@ env:
 
 jobs:
   plan:
-    name: Plan xray builds
+    name: 📋 Plan xray builds
     if: vars.ASTRARIUM_DEPLOY == 'enabled' && (github.event_name == 'push' || inputs.action == 'deploy')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -95,7 +95,7 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   build-xray:
-    name: Build xray ${{ matrix.arch }}
+    name: 🛠️ Build xray ${{ matrix.arch }}
     needs: plan
     if: vars.ASTRARIUM_DEPLOY == 'enabled' && needs.plan.outputs.matrix != '[]'
     runs-on: ubuntu-24.04
@@ -147,7 +147,7 @@ jobs:
           retention-days: 3
 
   deploy:
-    name: Deploy configs and xray
+    name: 🚀 Deploy configs and xray
     needs:
       - plan
       - build-xray
@@ -239,7 +239,7 @@ jobs:
         run: rm -f ~/.ssh/id_ed25519
 
   versions-apply:
-    name: Apply NullForge pins
+    name: 📌 Apply NullForge pins
     needs: deploy
     if: ${{ !cancelled() && (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && inputs.action == 'versions-apply')) && vars.ASTRARIUM_DEPLOY == 'enabled' && vars.ASTRARIUM_CI_CAST == 'enabled' && (github.event_name == 'push' || inputs.action == 'versions-apply') }}
     runs-on: ubuntu-24.04
@@ -275,7 +275,7 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const branch = context.ref.replace('refs/heads/', '');
-            const applyJob = 'Apply NullForge pins';
+            const applyJobs = new Set(['📌 Apply NullForge pins', 'Apply NullForge pins']);
             const markerStep = 'Record applied base';
             const perPage = 100;
             const maxRuns = 300;
@@ -302,7 +302,7 @@ jobs:
                 });
                 const applied = jobsData.jobs.some(
                   (job) =>
-                    job.name === applyJob &&
+                    applyJobs.has(job.name) &&
                     (job.steps || []).some((step) => step.name === markerStep && step.conclusion === 'success'),
                 );
                 if (applied) {
@@ -379,7 +379,7 @@ jobs:
         run: ssh-agent -k
 
   provision:
-    name: Provision
+    name: 🛰️ Provision
     if: vars.ASTRARIUM_DEPLOY == 'enabled' && vars.ASTRARIUM_CI_CAST == 'enabled' && github.event_name == 'workflow_dispatch' && inputs.action == 'provision'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
